@@ -100,6 +100,7 @@ function burst(el, num) {
 // ===== パンずかん =====
 (function () {
   var grid = document.querySelector(".zukan-grid"); if (!grid || !window.BREADS) return;
+  grid.innerHTML = ""; // 文字で先に入れてある分を、押せる版に入れかえる
   var card = document.querySelector(".zukan-card");
   var found = 0;
   window.BREADS.forEach(function (b, idx) {
