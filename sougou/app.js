@@ -345,7 +345,18 @@ const talking = () => say.n < say.total;
 
 // ---------- 動きの きっかけ ----------
 const look = { x: 0, y: 0, tx: 0, ty: 0, force: null, until: 0 };
-const act = { hopM: -9, hopP: -9, spin: -9, seq: [], waveUntil: 0 };
+const act = { hopM: -9, hopP: -9, spin: -9, seq: [], waveUntil: 0, turn: 0, idleAt: 1e9, idleN: 0 };
+// カメラは じわじわ 動かさない。カット（切りかえ）で 見る 向きを 変える
+const SHOTS = {
+  wide: [0.06, 1.75, 0, 3.5, 2.1, 0, 0.25],
+  mugiko: [0.02, 1.93, 0, 1.6, 1.45, 0.14, 0.12],
+  puku: [-1.14, 1.86, 0.55, 1.15, 1.2, 0.05, 0.1],
+  pan: [1.2, 1.2, 0.42, 0.98, 0.8, -0.5, 0.3],
+  mpuku: [-0.5, 1.9, 0.2, 2.3, 1.5, -0.42, 0.15],
+  mpan: [0.62, 1.62, 0.2, 2.5, 1.75, 0.12, 0.25]
+};
+let shot = 'wide';
+const cut = name => () => { shot = name; setDist(); };
 let now = 0;
 function plan(list) { act.seq = list.map(([dt, fn]) => [now + dt, fn]); }
 function select(key) {
@@ -353,21 +364,25 @@ function select(key) {
   setTalk(key); act.waveUntil = 0;
   const c = TALK[key].c;
   document.querySelectorAll('.tag,.tab').forEach(e => { const on = e.dataset.c === c; e.classList.toggle('on', on); if (e.classList.contains('tab')) e.setAttribute('aria-pressed', on); });
-  if (key === 'hello') { act.waveUntil = now + 2.4; M.pose = 'te_furu'; plan([[2.4, () => M.pose = 'te_mae']]); }
-  if (key === 'mugiko') { act.hopM = now; M.pose = 'bikkuri'; plan([[0.5, () => M.pose = 'yubisashi'], [6, () => M.pose = 'te_mae']]); }
-  if (key === 'puku') { act.spin = now; M.pose = 'tachi'; look.force = [-1, 0]; look.until = now + 3.5; plan([[3.5, () => M.pose = 'te_mae']]); }
-  if (key === 'pan') { act.hopP = now; M.pose = 'koshi_te2'; plan([[5, () => M.pose = 'te_mae']]); }
+  act.turn = 0; act.idleAt = 1e9; look.until = 0;
+  const idle = dt => [dt, () => { M.pose = 'te_mae'; act.turn = 0; act.idleAt = now + 2.5; }];
+  if (key === 'hello') { act.waveUntil = now + 2.6; M.pose = 'te_furu'; cut(reduce ? 'wide' : 'mugiko')(); plan([[1.5, cut('wide')], idle(2.6)]); }
+  if (key === 'mugiko') { act.hopM = now; M.pose = 'bikkuri'; cut(reduce ? 'wide' : 'mugiko')(); plan([[0.5, () => M.pose = 'yubisashi'], [2.4, cut('wide')], idle(6)]); }
+  if (key === 'puku') { act.spin = now; M.pose = 'tachi'; act.turn = 0; look.force = [-1, 0]; look.until = now + 4.2; cut(reduce ? 'wide' : 'puku')(); plan([[1.3, cut(reduce ? 'wide' : 'mpuku')], [3.4, cut('wide')], idle(4.2)]); }
+  if (key === 'pan') { act.hopP = now; M.pose = 'koshi_te2'; act.turn = 0.45; cut(reduce ? 'wide' : 'pan')(); plan([[1.4, cut(reduce ? 'wide' : 'mpan')], [3.8, cut('wide')], idle(5)]); }
 }
 document.querySelectorAll('.tag,.tab').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); select(e.dataset.c); }));
 
 // ---------- 画面 ----------
 const view = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dist: 7 };
 const TARGET = new THREE.Vector3(0.06, 1.75, 0);
+function setDist() {
+  const S = SHOTS[shot], tn = Math.tan(THREE.MathUtils.degToRad(15));
+  TARGET.set(S[0], S[1], S[2]); view.dist = Math.max(S[4] / (2 * tn), S[3] / camera.aspect / (2 * tn));
+}
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-  renderer.setSize(w, h, false); camera.aspect = w / h;
-  const tn = Math.tan(THREE.MathUtils.degToRad(15));
-  view.dist = Math.max(2.1 / (2 * tn), 3.5 / camera.aspect / (2 * tn)); camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h; setDist(); camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
 const ray = new THREE.Raycaster(), hits = [];
@@ -407,8 +422,17 @@ function tick(t) {   // 12コマの 1コマ
   if (act.waveUntil > t) M.pose = Math.floor(t * 12 / 3) % 2 ? 'te_furu2' : 'te_furu';
   if (talking() && Math.floor(t * 12) % 2 === 0) { say.n++; drawLine(); }
   const f = look.until > t && look.force; look.x += ((f ? f[0] : look.tx) - look.x) * 0.4; look.y += ((f ? f[1] : look.ty) - look.y) * 0.4;
+  // 待っている 間：ぷくを 見る → 前 → パンを 見る → 腰に 手 …と、じっと しない
+  if (!reduce && t >= act.idleAt) {
+    const k = act.idleN++ % 4; act.idleAt = t + 3.2;
+    if (k === 0) { look.force = [-1, 0]; look.until = t + 1.8; act.turn = 0; M.pose = 'tachi'; }
+    if (k === 1) { act.turn = 0; M.pose = 'te_mae'; act.hopP = t; }
+    if (k === 2) { look.force = [1, -0.4]; look.until = t + 1.8; act.turn = 0; M.pose = 'tachi'; }
+    if (k === 3) { act.turn = 0; M.pose = 'koshi_te2'; act.spin = t; }
+  }
   tickMugiko(t, 0.5);
   M.root.position.y = reduce ? 0 : hop(act.hopM, 0.16);
+  M.root.rotation.y += ((reduce ? 0 : act.turn) - M.root.rotation.y) * 0.5;
   // 顔
   const fr = Math.floor(t * 12), flap = talking() && fr % 4 < 2, c = TALK[say.key].c;
   if (t > blinkAt + 0.17) blinkAt = t + 2 + Math.random() * 3;
@@ -422,8 +446,11 @@ function tick(t) {   // 12コマの 1コマ
   PN.mat.uniforms.tA.value = PN.faces[hp > 0 && hp < 0.4 ? 'batsu' : c === 'pan' ? (flap ? 'jito_a' : 'jito') : (t > pBlink ? 'toji' : 'jito')];
   // ぷく：ふわふわ、羽、くるっ
   const bob = reduce ? 0 : Math.sin(t * 2.2) * 0.06;
-  PK.root.position.set(PK.base.x, PK.base.y + bob + hop(act.spin, 0.18, 0.9), PK.base.z);
+  const wx = reduce ? 0 : Math.sin(t * 0.8) * 0.1 - 0.08, wy = reduce ? 0 : Math.sin(t * 1.3 + 1) * 0.07;
+  PK.root.position.set(PK.base.x + wx, PK.base.y + bob + wy + hop(act.spin, 0.18, 0.9), PK.base.z);
   PK.root.rotation.y = 0.18 + (sp > 0 && sp < 1 && !reduce ? sp * Math.PI * 2 : 0);
+  PK.root.rotation.z = reduce ? 0 : -Math.cos(t * 0.8) * 0.16;
+  shadows.puku.position.x = PK.base.x + wx;
   for (const w of PK.wings) w.piv.rotation.z = w.s * (reduce ? 0 : Math.sin(t * 14) * 0.28);
   shadows.puku.scale.setScalar(0.26 - bob * 0.4);
   // パン：ぷにっ と はねる
@@ -437,8 +464,8 @@ function frame(ms) {
   if (TEST) { if (!done1 && (done1 = true)) for (let i = 0; i <= fr; i++) { now = i / 12; tick(now); } }
   else if (fr !== lastTick) { lastTick = fr; tick(fr / 12); }
   view.yaw += (view.tyaw + (drag ? 0 : look.tx * 0.04) - view.yaw) * 0.12; view.pitch += (view.tpitch - view.pitch) * 0.12;
-  const cy = Math.cos(view.pitch);
-  camera.position.set(TARGET.x + Math.sin(view.yaw) * cy * view.dist, TARGET.y + Math.sin(view.pitch) * view.dist + 0.25, TARGET.z + Math.cos(view.yaw) * cy * view.dist);
+  const cy = Math.cos(view.pitch), S = SHOTS[shot], yw = view.yaw + S[5];
+  camera.position.set(TARGET.x + Math.sin(yw) * cy * view.dist, TARGET.y + Math.sin(view.pitch) * view.dist + S[6], TARGET.z + Math.cos(yw) * cy * view.dist);
   camera.lookAt(TARGET); camera.updateMatrixWorld();
   uL.value.copy(LW).transformDirection(camera.matrixWorldInverse);
   placeTags(); renderer.render(scene, camera);
