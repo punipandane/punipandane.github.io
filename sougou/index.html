@@ -69,8 +69,24 @@ a{color:inherit}
 .btn .ext{display:none}
 @media (max-width:700px){.btn{flex:1 1 100%}.btns[data-c="pan"] .btn{flex:1 1 0;padding:13px 6px;font-size:15.5px}.talk{padding:16px 18px 22px}}
 
+/* アニメの 絵と キャラクター */
+.anime{display:block;position:relative;border-radius:28px;overflow:hidden;box-shadow:0 18px 44px rgba(90,52,36,.16);text-decoration:none}
+.anime img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.anime span{position:absolute;left:18px;bottom:18px;background:var(--pink);color:#fff;font-weight:800;font-size:16px;padding:11px 24px;border-radius:999px;box-shadow:0 6px 16px rgba(90,52,36,.25)}
+.anime:hover span{filter:brightness(1.06)}
+.chara{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;margin:0;padding:0;text-align:left}
+.chara li{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px rgba(90,52,36,.10);display:flex;flex-direction:column}
+.chara .pic{background:var(--bg);height:210px;display:grid;place-items:end center;padding:16px 16px 0}.chara li:not(:first-child) .pic{place-items:center;padding-bottom:16px}
+.chara .pic img{max-height:178px;width:auto;max-width:100%}
+.chara .txt{padding:14px 18px 18px}
+.chara small{display:block;font-weight:800;font-size:12.5px;letter-spacing:.06em;color:var(--c)}
+.chara b{display:block;font-weight:800;font-size:24px;line-height:1.3}
+.chara b i{font-style:normal;font-size:14px;margin-right:.4em}
+.chara p{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.7}
+@media (max-width:700px){.anime span{left:12px;bottom:12px;font-size:14.5px;padding:9px 18px}.chara{grid-template-columns:1fr;gap:12px}.chara li{flex-direction:row}.chara .pic{flex:0 0 112px;height:auto;min-height:128px;padding:10px 10px 0}.chara li:not(:first-child) .pic{padding-bottom:10px}.chara .pic img{max-height:118px}.chara .txt{padding:12px 14px 14px}.chara b{font-size:21px}}
+
 /* ぜんぶの リンク：1行の 丸い ボタンだけ */
-section{padding:44px 0 36px;text-align:center}
+section{padding:44px 0 0;text-align:center}section:last-of-type{padding-bottom:36px}
 section h2{margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:.2em;color:var(--sub)}
 .all{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:0;padding:0}
 .all a{display:block;text-decoration:none;font-weight:800;font-size:15px;padding:9px 20px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(90,52,36,.08);transition:transform .1s,box-shadow .15s}
@@ -109,6 +125,30 @@ footer p{margin:4px 0}
       </div>
     </div>
   </main>
+  <section aria-labelledby="h-anime">
+    <h2 id="h-anime">ショートアニメ 公開中</h2>
+    <a class="anime" href="https://www.youtube.com/playlist?list=PLJCtyqu8PRy8" target="_blank" rel="noopener">
+      <img src="./anime.jpg" alt="パンだね工房で、むぎこが ジト目の パンを 両手で 持ち、となりで ぷくが 笑っている 絵" width="1600" height="900" loading="lazy">
+      <span>YouTube で 見る</span>
+    </a>
+  </section>
+  <section aria-labelledby="h-chara">
+    <h2 id="h-chara">キャラクター</h2>
+    <ul class="chara">
+      <li style="--c:#3F7FE0;--bg:#D6E6FF">
+        <div class="pic"><img src="./c_mugiko.png" alt="" loading="lazy"></div>
+        <div class="txt"><small>パンだね工房の 店長</small><b><i>ふくら</i>むぎこ</b><p data-ph>19さい・しんまい。 パンが だいすき！ でも おっちょこちょいで しっぱい ばかり。 おひるは なぜか おにぎり。</p></div>
+      </li>
+      <li style="--c:#3E9B45;--bg:#DDF2D2">
+        <div class="pic"><img src="./c_puku.png" alt="" loading="lazy"></div>
+        <div class="txt"><small>パンだねの ようせい</small><b>ぷく</b><p data-ph>「ぷく」としか いわない。 むぎこを たすける しっかりもの。</p></div>
+      </li>
+      <li style="--c:#E0762A;--bg:#FFE6C2">
+        <div class="pic"><img src="./c_pan.png" alt="" loading="lazy"></div>
+        <div class="txt"><small>やきたての パン</small><b>パン</b><p data-ph>むぎこたちが やいた パン。 ジトめで ズバッと つっこむ。</p></div>
+      </li>
+    </ul>
+  </section>
   <section aria-labelledby="h-all">
     <h2 id="h-all">ぜんぶの リンク</h2>
     <ul class="all">
