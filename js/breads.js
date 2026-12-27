@@ -13,7 +13,7 @@ window.BREADS = [
 "open": true,
 "ja": "やましょくパン",
 "tj": "ふたをしないので上にのびのびふくらみます。イギリスパンとも呼ばれます",
-"en": "Mountain Loaf",
+"en": "Dome Loaf",
 "te": "Baked without a lid, so it rises freely into round 'mountains'. Also called English bread in Japan."
 },
 {
@@ -29,7 +29,7 @@ window.BREADS = [
 "open": true,
 "ja": "ソフトフランス",
 "tj": "フランスパンの形で中はふんわり。砂糖やバターが入った、日本生まれのやさしいパン",
-"en": "Soft French Bread",
+"en": "Soft Baguette",
 "te": "Shaped like a baguette but soft inside. A gentle bread born in Japan, with sugar and butter."
 },
 {
@@ -45,7 +45,7 @@ window.BREADS = [
 "open": true,
 "ja": "パン・ド・カンパーニュ",
 "tj": "「田舎パン」という意味。全粒粉やライ麦と自家製のたねで作る大きなパン",
-"en": "Pain de Campagne",
+"en": "Country Loaf",
 "te": "'Country bread.' A big loaf made with whole wheat or rye and a homemade starter."
 },
 {
@@ -53,7 +53,7 @@ window.BREADS = [
 "open": true,
 "ja": "ロッゲンブロート",
 "tj": "ドイツのライ麦パン。ずっしり重く、少し酸っぱい",
-"en": "Roggenbrot",
+"en": "Rye Loaf",
 "te": "A German rye bread. Heavy, dense and a little sour."
 },
 {
@@ -85,7 +85,7 @@ window.BREADS = [
 "open": true,
 "ja": "あんパン",
 "tj": "明治のはじめ、東京のパン屋さんが酒種の生地であんを包んだのが始まりといわれます",
-"en": "Anpan",
+"en": "Red Bean Bun",
 "te": "Said to have begun in early Meiji-era Tokyo, when a baker wrapped sweet bean paste in sake-starter dough."
 },
 {
@@ -101,7 +101,7 @@ window.BREADS = [
 "open": true,
 "ja": "カレーパン",
 "tj": "昭和のはじめ、東京の下町で生まれた「洋食パン」が始まりという説があります",
-"en": "Curry Bun",
+"en": "Curry Bread",
 "te": "One story says it began as a 'Western-food bread' in downtown Tokyo in the early Showa era."
 },
 {
@@ -109,7 +109,7 @@ window.BREADS = [
 "open": true,
 "ja": "メロンパン",
 "tj": "神戸のあたりでは「サンライズ」とも。格子もようを朝日に見立てたという説も",
-"en": "Melon Bun",
+"en": "Melon Bread",
 "te": "Around Kobe it's also called 'Sunrise' — some say the crisscross top looks like the morning sun."
 },
 {
@@ -117,7 +117,7 @@ window.BREADS = [
 "open": true,
 "ja": "チョココロネ",
 "tj": "コロネの名前は角笛（コルネ）から来たともいわれます",
-"en": "Chocolate Cornet",
+"en": "Choco Cornet",
 "te": "Its name is said to come from 'cornet', a kind of horn."
 },
 {
@@ -125,7 +125,7 @@ window.BREADS = [
 "open": true,
 "ja": "しおパン",
 "tj": "愛媛県のパン屋さんが始まりといわれます。夏に塩気をとれるパンとして生まれました",
-"en": "Salt Butter Roll",
+"en": "Salt Roll",
 "te": "Said to have started at a bakery in Ehime, as a bread to help you get salt in the summer heat."
 },
 {
@@ -149,7 +149,7 @@ window.BREADS = [
 "open": true,
 "ja": "コッペパン",
 "tj": "学校給食でおなじみ。名前はフランスの「クッペ」からともいわれます",
-"en": "Coppe Roll",
+"en": "Soft Roll",
 "te": "A school-lunch favorite in Japan. The name may come from the French 'coupé'."
 },
 {

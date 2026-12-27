@@ -2,6 +2,8 @@
 // App Store で配信が始まったら、アプリのページの URL を入れる（例："https://apps.apple.com/jp/app/id1234567890"）。
 // 空のあいだは「もうすぐ配信」と出て、QRコードは出ない。
 var APP_STORE_URL = "https://apps.apple.com/jp/app/id6846736517";
+// 英語のページは国を入れない（見る人の国のストアが開く）
+if (document.documentElement.lang === "en") APP_STORE_URL = "https://apps.apple.com/app/id6846736517";
 // ============================
 
 var EN = document.documentElement.lang === "en";
