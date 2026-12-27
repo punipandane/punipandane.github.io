@@ -309,8 +309,8 @@ function blob(x, z, rx, rz, a = 0.16) {
 
 // ---------- せりふ ----------
 const L = {
-  mugiko: [['📲 App Store で 遊ぶ（無料）', 'https://apps.apple.com/jp/app/id6846736517', 1], ['English 版（Dough Fairy）', 'https://apps.apple.com/app/id6846736517'], ['遊び方を 見る（公式サイト）', 'https://punipandane.github.io/']],
-  puku: [['▶ YouTube で アニメを 見る', 'https://www.youtube.com/playlist?list=PLJCtyqu8PRy8', 1], ['ゲームの プレイ動画', 'https://www.youtube.com/playlist?list=PLfP0cxfJok9U'], ['チャンネルを 見る', 'https://www.youtube.com/@punipandane']],
+  mugiko: [['App Store で 遊ぶ（無料）', 'https://apps.apple.com/jp/app/id6846736517', 1], ['English 版（Dough Fairy）', 'https://apps.apple.com/app/id6846736517'], ['遊び方を 見る（公式サイト）', 'https://punipandane.github.io/']],
+  puku: [['YouTube で アニメを 見る', 'https://www.youtube.com/playlist?list=PLJCtyqu8PRy8', 1], ['ゲームの プレイ動画', 'https://www.youtube.com/playlist?list=PLfP0cxfJok9U'], ['チャンネルを 見る', 'https://www.youtube.com/@punipandane']],
   pan: [['X', 'https://x.com/punipandane', 1], ['Instagram', 'https://www.instagram.com/punipandane/', 1], ['TikTok', 'https://www.tiktok.com/@punipandane', 1]]
 };
 const TALK = {
