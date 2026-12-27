@@ -15,7 +15,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7FA5B5);
+scene.background = new THREE.Color(0xFFEFC9);
 const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 60);
 const uL = { value: new THREE.Vector3() };
 const LW = new THREE.Vector3(-0.45, 0.75, 0.55).normalize();
@@ -175,6 +175,7 @@ function canvasTex(w, h, draw) {
 }
 
 // ---------- お店 ----------
+const flags = [];
 function buildShop() {
   // ゆか（木の 板）
   const ft = canvasTex(1024, 512, (g, w, h) => {
@@ -187,8 +188,20 @@ function buildShop() {
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshBasicMaterial({ map: ft })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5); scene.add(floor);
   // かべ と こし板
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ color: 0x7FA5B5 })); wall.position.set(0, 3, -1.6); scene.add(wall);
-  box(14, 0.9, 0.08, 0xB9793F, 0x8A5A33, 0, 0.45, -1.56);
+  // かべは 明るい クリームの しま。こし板は ミントで、パン屋らしく 楽しい 色に
+  const wt = canvasTex(1024, 64, (g, w, h) => { for (let i = 0; i < 32; i++) { g.fillStyle = i % 2 ? '#FFE7B5' : '#FFF3D6'; g.fillRect(i * 32, 0, 32, h); } });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ map: wt })); wall.position.set(0, 3, -1.6); scene.add(wall);
+  box(14, 0.9, 0.08, 0x8ED6B4, 0x5FB08E, 0, 0.45, -1.56);
+  // ガーランド（三角の はた）。たなの 手前の 空中に つるす（たなや パンに 当たらない）
+  const FL = [0xF07B33, 0xFF8FB1, 0xFFD45C, 0x8EDBB0, 0x6CC4EA];
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, -0.26, 0], 3));
+  let fi = 0;
+  for (const [x0, x1] of [[-3.3, 0], [0, 3.3]]) {
+    const pts = [];
+    for (let i = 0; i <= 12; i++) { const u = i / 12, x = x0 + (x1 - x0) * u, y = 2.98 - Math.sin(u * Math.PI) * 0.2; pts.push(new THREE.Vector3(x, y, -1.08));
+      if (i > 0 && i < 12) { const f = new THREE.Mesh(tri, new THREE.MeshBasicMaterial({ color: FL[fi++ % 5], side: THREE.DoubleSide })); f.position.set(x, y - 0.01, -1.08); f.rotation.z = Math.cos(u * Math.PI) * -0.18; scene.add(f); flags.push(f); } }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x8A5A33 })));
+  }
   box(14, 0.09, 0.14, 0xD79A5C, 0xA8703E, 0, 0.93, -1.53);
   // まど（空と 木）
   const sky = canvasTex(512, 448, (g, w, h) => {
@@ -348,7 +361,7 @@ const look = { x: 0, y: 0, tx: 0, ty: 0, force: null, until: 0 };
 const act = { hopM: -9, hopP: -9, spin: -9, seq: [], waveUntil: 0, turn: 0, idleAt: 1e9, idleN: 0 };
 // カメラは じわじわ 動かさない。カット（切りかえ）で 見る 向きを 変える
 const SHOTS = {
-  wide: [0.06, 1.75, 0, 3.5, 2.1, 0, 0.25],
+  wide: [0.06, 1.86, 0, 3.5, 2.2, 0, 0.25],
   mugiko: [0.02, 1.93, 0, 1.6, 1.45, 0.14, 0.12],
   puku: [-1.14, 1.86, 0.55, 1.15, 1.2, 0.05, 0.1],
   pan: [1.2, 1.2, 0.42, 0.98, 0.8, -0.5, 0.3],
@@ -425,10 +438,10 @@ function tick(t) {   // 12コマの 1コマ
   // 待っている 間：ぷくを 見る → 前 → パンを 見る → 腰に 手 …と、じっと しない
   if (!reduce && t >= act.idleAt) {
     const k = act.idleN++ % 4; act.idleAt = t + 3.2;
-    if (k === 0) { look.force = [-1, 0]; look.until = t + 1.8; act.turn = 0; M.pose = 'tachi'; }
+    if (k === 0) { act.waveUntil = t + 1.7; act.hopM = t; act.seq.push([t + 1.7, () => M.pose = 'te_mae']); }
     if (k === 1) { act.turn = 0; M.pose = 'te_mae'; act.hopP = t; }
-    if (k === 2) { look.force = [1, -0.4]; look.until = t + 1.8; act.turn = 0; M.pose = 'tachi'; }
-    if (k === 3) { act.turn = 0; M.pose = 'koshi_te2'; act.spin = t; }
+    if (k === 2) { look.force = [-1, 0]; look.until = t + 1.6; act.turn = 0; M.pose = 'te_mae'; act.spin = t; }
+    if (k === 3) { act.turn = 0.3; M.pose = 'koshi_te2'; act.hopP = t; }
   }
   tickMugiko(t, 0.5);
   M.root.position.y = reduce ? 0 : hop(act.hopM, 0.16);
@@ -444,6 +457,7 @@ function tick(t) {   // 12コマの 1コマ
   if (t > pBlink + 0.17) pBlink = t + 3 + Math.random() * 3;
   const hp = (t - act.hopP);
   PN.mat.uniforms.tA.value = PN.faces[hp > 0 && hp < 0.4 ? 'batsu' : c === 'pan' ? (flap ? 'jito_a' : 'jito') : (t > pBlink ? 'toji' : 'jito')];
+  if (!reduce) flags.forEach((f, i) => f.rotation.x = Math.sin(t * 2 + i * 0.7) * 0.22);
   // ぷく：ふわふわ、羽、くるっ
   const bob = reduce ? 0 : Math.sin(t * 2.2) * 0.06;
   const wx = reduce ? 0 : Math.sin(t * 0.8) * 0.1 - 0.08, wy = reduce ? 0 : Math.sin(t * 1.3 + 1) * 0.07;
