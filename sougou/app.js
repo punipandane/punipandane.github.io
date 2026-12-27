@@ -194,11 +194,11 @@ function buildShop() {
   box(14, 0.9, 0.08, 0x8ED6B4, 0x5FB08E, 0, 0.45, -1.56);
   // ガーランド（三角の はた）。たなの 手前の 空中に つるす（たなや パンに 当たらない）
   const FL = [0xF07B33, 0xFF8FB1, 0xFFD45C, 0x8EDBB0, 0x6CC4EA];
-  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, -0.26, 0], 3));
+  const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.125, 0, 0, 0.125, 0, 0, 0, -0.29, 0], 3));
   let fi = 0;
   for (const [x0, x1] of [[-3.3, 0], [0, 3.3]]) {
     const pts = [];
-    for (let i = 0; i <= 12; i++) { const u = i / 12, x = x0 + (x1 - x0) * u, y = 2.98 - Math.sin(u * Math.PI) * 0.2; pts.push(new THREE.Vector3(x, y, -1.08));
+    for (let i = 0; i <= 12; i++) { const u = i / 12, x = x0 + (x1 - x0) * u, y = 2.84 - Math.sin(u * Math.PI) * 0.2; pts.push(new THREE.Vector3(x, y, -1.08));
       if (i > 0 && i < 12) { const f = new THREE.Mesh(tri, new THREE.MeshBasicMaterial({ color: FL[fi++ % 5], side: THREE.DoubleSide })); f.position.set(x, y - 0.01, -1.08); f.rotation.z = Math.cos(u * Math.PI) * -0.18; scene.add(f); flags.push(f); } }
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x8A5A33 })));
   }
