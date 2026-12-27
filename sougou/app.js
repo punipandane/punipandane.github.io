@@ -362,12 +362,12 @@ document.querySelectorAll('.tag,.tab').forEach(e => e.addEventListener('click', 
 
 // ---------- 画面 ----------
 const view = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dist: 7 };
-const TARGET = new THREE.Vector3(0.08, 1.28, 0);
+const TARGET = new THREE.Vector3(0.06, 1.75, 0);
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   const tn = Math.tan(THREE.MathUtils.degToRad(15));
-  view.dist = Math.max(3.45 / (2 * tn), 3.95 / camera.aspect / (2 * tn)); camera.updateProjectionMatrix();
+  view.dist = Math.max(2.1 / (2 * tn), 3.5 / camera.aspect / (2 * tn)); camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
 const ray = new THREE.Raycaster(), hits = [];
